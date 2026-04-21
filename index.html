@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌱 Smart Plant Monitor | IoT Dashboard</title>
+  <meta name="description" content="Real-time IoT Smart Plant Monitoring and Auto-Watering System Dashboard with live sensor data, historical charts, and automated irrigation control." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-text">
+        <span class="logo-title">PlantIQ</span>
+        <span class="logo-sub">Smart Monitor v2.0</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="nav-item active" id="nav-dashboard" onclick="showSection('dashboard',this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="#history" class="nav-item" id="nav-history" onclick="showSection('history',this)">
+        <span class="nav-icon">📈</span> History
+      </a>
+      <a href="#alerts" class="nav-item" id="nav-alerts" onclick="showSection('alerts',this)">
+        <span class="nav-icon">🔔</span> Alerts
+        <span class="badge" id="alert-badge">0</span>
+      </a>
+      <a href="#settings" class="nav-item" id="nav-settings" onclick="showSection('settings',this)">
+        <span class="nav-icon">⚙️</span> Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-plant-card">
+      <div class="plant-avatar">🌺</div>
+      <div class="plant-info">
+        <p class="plant-name" id="sidebar-plant-name">Monstera Deliciosa</p>
+        <p class="plant-status" id="sidebar-health">● Healthy</p>
+      </div>
+    </div>
+
+    <div class="mqtt-status">
+      <span class="mqtt-dot" id="mqtt-dot"></span>
+      <span id="mqtt-label">MQTT Connected</span>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="section-title">🌱 Live Dashboard</h1>
+        <span class="topbar-time" id="live-clock"></span>
+      </div>
+      <div class="topbar-right">
+        <div class="connection-pill" id="connection-pill">
+          <span class="pulse-dot"></span> Live Feed Active
+        </div>
+        <select id="plant-selector" onchange="changePlant(this.value)">
+          <option value="monstera">🌺 Monstera</option>
+          <option value="cactus">🌵 Cactus</option>
+          <option value="rose">🌹 Rose</option>
+          <option value="fern">🌿 Fern</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section id="section-dashboard" class="section active">
+
+      <!-- Sensor Cards Row -->
+      <div class="cards-grid">
+        <!-- Soil Moisture -->
+        <div class="sensor-card" id="card-moisture">
+          <div class="card-header">
+            <div class="card-icon moisture-icon">💧</div>
+            <div class="card-meta">
+              <span class="card-label">Soil Moisture</span>
+              <span class="card-unit">%</span>
+            </div>
+            <div class="card-status-badge" id="moisture-status-badge">Normal</div>
+          </div>
+          <div class="card-value-row">
+            <span class="card-value" id="moisture-value">--</span>
+            <div class="card-trend" id="moisture-trend">↔</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar moisture-bar" id="moisture-bar"></div>
+          </div>
+          <p class="card-hint">Threshold: <span id="moisture-threshold">40</span>%</p>
+        </div>
+
+        <!-- Temperature -->
+        <div class="sensor-card" id="card-temp">
+          <div class="card-header">
+            <div class="card-icon temp-icon">🌡️</div>
+            <div class="card-meta">
+              <span class="card-label">Temperature</span>
+              <span class="card-unit">°C</span>
+            </div>
+            <div class="card-status-badge" id="temp-status-badge">Normal</div>
+          </div>
+          <div class="card-value-row">
+            <span class="card-value" id="temp-value">--</span>
+            <div class="card-trend" id="temp-trend">↔</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar temp-bar" id="temp-bar"></div>
+          </div>
+          <p class="card-hint">Optimal: 18°C – 30°C</p>
+        </div>
+
+        <!-- Humidity -->
+        <div class="sensor-card" id="card-humidity">
+          <div class="card-header">
+            <div class="card-icon humidity-icon">🌫️</div>
+            <div class="card-meta">
+              <span class="card-label">Humidity</span>
+              <span class="card-unit">%</span>
+            </div>
+            <div class="card-status-badge" id="humidity-status-badge">Normal</div>
+          </div>
+          <div class="card-value-row">
+            <span class="card-value" id="humidity-value">--</span>
+            <div class="card-trend" id="humidity-trend">↔</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar humidity-bar" id="humidity-bar"></div>
+          </div>
+          <p class="card-hint">Optimal: 40% – 70%</p>
+        </div>
+
+        <!-- Plant Health Score -->
+        <div class="sensor-card health-card" id="card-health">
+          <div class="card-header">
+            <div class="card-icon health-icon">🌿</div>
+            <div class="card-meta">
+              <span class="card-label">Plant Health Score</span>
+              <span class="card-unit">/100</span>
+            </div>
+          </div>
+          <div class="card-value-row">
+            <span class="card-value health-value" id="health-value">--</span>
+            <div class="health-ring-wrap">
+              <svg class="health-ring" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="30" class="ring-bg"/>
+                <circle cx="40" cy="40" r="30" class="ring-fill" id="health-ring-fill"
+                  stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+              </svg>
+              <span class="ring-emoji" id="ring-emoji">🌱</span>
+            </div>
+          </div>
+          <p class="health-label-text" id="health-label-text">Calculating...</p>
+        </div>
+      </div>
+
+      <!-- Auto-Watering Panel + Live Chart -->
+      <div class="row-two">
+
+        <!-- Auto-Watering Control -->
+        <div class="watering-panel">
+          <div class="watering-header">
+            <h2>💦 Auto-Watering System</h2>
+            <label class="toggle-switch">
+              <input type="checkbox" id="auto-mode" checked onchange="toggleAutoMode()">
+              <span class="slider"></span>
+            </label>
+            <span id="auto-mode-label">Auto ON</span>
+          </div>
+
+          <div class="pump-display" id="pump-display">
+            <div class="pump-icon-wrap" id="pump-icon">
+              <span class="pump-emoji">💧</span>
+            </div>
+            <div class="pump-info">
+              <p class="pump-status" id="pump-status-text">Pump Idle</p>
+              <p class="pump-since" id="pump-since">Waiting for trigger...</p>
+            </div>
+          </div>
+
+          <div class="watering-stats">
+            <div class="wstat">
+              <span class="wstat-label">Total Waterings Today</span>
+              <span class="wstat-val" id="water-count">0</span>
+            </div>
+            <div class="wstat">
+              <span class="wstat-label">Last Watered</span>
+              <span class="wstat-val" id="last-watered">Never</span>
+            </div>
+            <div class="wstat">
+              <span class="wstat-label">Next Check In</span>
+              <span class="wstat-val" id="next-check">5s</span>
+            </div>
+          </div>
+
+          <button class="manual-water-btn" id="manual-btn" onclick="manualWater()">
+            <span>🚿</span> Water Now (Manual)
+          </button>
+        </div>
+
+        <!-- Live Sensor Chart -->
+        <div class="chart-panel">
+          <div class="chart-header">
+            <h2>📡 Live Sensor Feed</h2>
+            <div class="chart-legend">
+              <span class="legend-dot moisture"></span> Moisture
+              <span class="legend-dot temp"></span> Temp
+              <span class="legend-dot humidity"></span> Humidity
+            </div>
+          </div>
+          <canvas id="live-chart" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- MQTT Log -->
+      <div class="mqtt-log-panel">
+        <div class="log-header">
+          <h2>📟 MQTT Message Log</h2>
+          <button class="clear-log-btn" onclick="clearLog()">Clear</button>
+        </div>
+        <div class="log-body" id="mqtt-log"></div>
+      </div>
+
+    </section>
+
+    <!-- ===== HISTORY SECTION ===== -->
+    <section id="section-history" class="section">
+      <div class="history-header-bar">
+        <h2>📅 Plant Health History</h2>
+        <select id="history-range" onchange="updateHistoryChart(this.value)">
+          <option value="24h">Last 24 Hours</option>
+          <option value="7d">Last 7 Days</option>
+          <option value="30d">Last 30 Days</option>
+        </select>
+      </div>
+
+      <div class="history-charts-grid">
+        <div class="history-chart-card">
+          <h3>💧 Soil Moisture Over Time</h3>
+          <canvas id="history-moisture-chart"></canvas>
+        </div>
+        <div class="history-chart-card">
+          <h3>🌡️ Temperature & Humidity</h3>
+          <canvas id="history-temp-chart"></canvas>
+        </div>
+        <div class="history-chart-card full-width">
+          <h3>🌿 Plant Health Score Trend</h3>
+          <canvas id="history-health-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <h3>📋 Recent Sensor Readings</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Moisture (%)</th>
+              <th>Temp (°C)</th>
+              <th>Humidity (%)</th>
+              <th>Health Score</th>
+              <th>Pump</th>
+            </tr>
+          </thead>
+          <tbody id="data-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== ALERTS SECTION ===== -->
+    <section id="section-alerts" class="section">
+      <div class="alerts-header-bar">
+        <h2>🔔 Alert History</h2>
+        <button class="clear-log-btn" onclick="clearAlerts()">Clear All</button>
+      </div>
+      <div id="alert-list" class="alert-list">
+        <p class="empty-state">No alerts yet — your plant is happy! 🌿</p>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS SECTION ===== -->
+    <section id="section-settings" class="section">
+      <h2>⚙️ System Settings</h2>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>🌱 Plant Profile</h3>
+          <label>Plant Name
+            <input type="text" id="set-plant-name" value="Monstera Deliciosa" onchange="updatePlantName()"/>
+          </label>
+          <label>Plant Type
+            <select id="set-plant-type" onchange="applyPlantPreset()">
+              <option value="tropical">Tropical (Monstera, Pothos)</option>
+              <option value="succulent">Succulent / Cactus</option>
+              <option value="flowering">Flowering (Rose, Lily)</option>
+              <option value="fern">Fern / Moss</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="settings-card">
+          <h3>💧 Watering Thresholds</h3>
+          <label>Moisture Threshold (%)
+            <input type="range" id="set-moisture-threshold" min="10" max="70" value="40"
+              oninput="updateThreshold('moisture', this.value)"/>
+            <span id="set-moisture-val">40%</span>
+          </label>
+          <label>Watering Duration (sec)
+            <input type="range" id="set-water-duration" min="2" max="30" value="10"
+              oninput="updateThreshold('duration', this.value)"/>
+            <span id="set-duration-val">10s</span>
+          </label>
+        </div>
+
+        <div class="settings-card">
+          <h3>📡 Sensor Simulation</h3>
+          <label>Update Interval (sec)
+            <input type="range" id="set-interval" min="2" max="30" value="5"
+              oninput="updateInterval(this.value)"/>
+            <span id="set-interval-val">5s</span>
+          </label>
+          <label>Simulate Drought
+            <input type="checkbox" id="sim-drought" onchange="toggleDrought()"/>
+          </label>
+          <label>Simulate Overwatering
+            <input type="checkbox" id="sim-overwater" onchange="toggleOverwater()"/>
+          </label>
+        </div>
+
+        <div class="settings-card">
+          <h3>ℹ️ System Info</h3>
+          <div class="info-row"><span>Device ID:</span><code>ESP8266-3A7F</code></div>
+          <div class="info-row"><span>MQTT Topic:</span><code>plant/sensor/data</code></div>
+          <div class="info-row"><span>Broker:</span><code>broker.hivemq.com</code></div>
+          <div class="info-row"><span>Firmware:</span><code>v2.1.4</code></div>
+          <div class="info-row"><span>Uptime:</span><code id="uptime-display">00:00:00</code></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Watering Toast Notification -->
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

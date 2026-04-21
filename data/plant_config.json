@@ -1,0 +1,51 @@
+{
+  "device": "ESP8266-3A7F",
+  "firmware": "v2.1.4",
+  "mqtt_broker": "broker.hivemq.com",
+  "topics": {
+    "publish": "plant/sensor/data",
+    "subscribe": "plant/control/pump"
+  },
+  "plants": [
+    {
+      "id": "monstera",
+      "name": "Monstera Deliciosa",
+      "type": "tropical",
+      "moisture_threshold": 40,
+      "temp_range": [20, 30],
+      "humidity_range": [50, 75]
+    },
+    {
+      "id": "cactus",
+      "name": "Cactus (Opuntia)",
+      "type": "succulent",
+      "moisture_threshold": 20,
+      "temp_range": [18, 38],
+      "humidity_range": [25, 50]
+    },
+    {
+      "id": "rose",
+      "name": "Rose (Hybrid Tea)",
+      "type": "flowering",
+      "moisture_threshold": 45,
+      "temp_range": [16, 28],
+      "humidity_range": [45, 70]
+    },
+    {
+      "id": "fern",
+      "name": "Boston Fern",
+      "type": "fern",
+      "moisture_threshold": 55,
+      "temp_range": [15, 25],
+      "humidity_range": [60, 85]
+    }
+  ],
+  "sample_reading": {
+    "timestamp": "2026-04-21T18:00:00.000Z",
+    "moisture": 42.5,
+    "temperature": 24.3,
+    "humidity": 61.2,
+    "pump_active": false,
+    "health_score": 87
+  }
+}

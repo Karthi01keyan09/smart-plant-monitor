@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+*.code-workspace
+
+# Logs
+*.log
+npm-debug.log*
+
+# Node (if backend added later)
+node_modules/
+package-lock.json
+
+# Build artifacts
+dist/
+build/
+
+# Environment variables (keep secrets safe!)
+.env
+.env.local
+config.local.js
